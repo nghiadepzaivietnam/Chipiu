@@ -10,8 +10,8 @@
   <link rel="icon" href="gifts.webp">
   <link rel="preload" href="great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="village.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=2">
-  <script type="module" src="app.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script type="module" src="app.js?v=3"></script>
 </head>
 <body data-mode="tree">
   <main>
@@ -37,12 +37,13 @@
     </div>
     <section id="album" aria-label="Ảnh kỷ niệm"></section>
     <section id="letter" hidden>
-      <div class="paper">
+      <div class="paper" role="region" aria-labelledby="greeting" tabindex="0">
         <h2 id="greeting"></h2>
         <p id="wish"></p>
         <p id="signature"></p>
         <button id="heart" title="Điều bất ngờ" aria-label="Điều bất ngờ"><svg><use href="icons.svg#heart"/></svg></button>
       </div>
+      <p id="readHint" hidden>Cuộn để đọc tiếp</p>
     </section>
     <nav aria-label="Chế độ xem">
       <button data-view="tree" aria-pressed="true"><svg><use href="icons.svg#tree-pine"/></svg>Cây thông</button>
@@ -62,7 +63,7 @@
       </div>
       <div class="fields">
         <label>Người nhận<input id="recipient" maxlength="42" placeholder="Người thương"></label>
-        <label>Lời chúc<textarea id="message" rows="3" maxlength="450" required></textarea></label>
+        <label>Lời chúc<textarea id="message" rows="6" maxlength="2000" required></textarea></label>
         <label>Chữ ký<input id="signed" maxlength="42" placeholder="Tên của bạn"></label>
         <div class="row"><label for="color">Màu lá</label><input type="color" id="color">
           <button type="button" id="resetColor">Màu mặc định</button>

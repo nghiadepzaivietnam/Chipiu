@@ -189,16 +189,23 @@ body[data-mode=photos] .photo:hover { transform: scale(1.06); }
 body:is([data-mode=photos],[data-mode=letter],[data-mode=heart]) #stage { pointer-events: none; cursor: default; }
 body:is([data-mode=photos],[data-mode=letter],[data-mode=heart]) #presents,
 body:is([data-mode=letter],[data-mode=heart]) #album { display: none; }
+body[data-mode=letter] #dedication { display: none; }
 #letter {
   position: absolute;
   inset: var(--album-top) 0 calc(var(--bottom) + 72px);
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;
   padding: 12px;
   overflow: auto;
 }
 .paper {
   width: min(510px, 92vw);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #b18a59 transparent;
+  scrollbar-width: thin;
   text-align: center;
   padding: clamp(24px, 4.5vh, 52px) clamp(24px, 4vw, 54px) 22px;
   background: radial-gradient(ellipse at top, #fffef3, #ffedc8);
@@ -212,6 +219,14 @@ body:is([data-mode=letter],[data-mode=heart]) #album { display: none; }
 .paper h2, #signature { font: 400 clamp(2rem, 5vh, 3.25rem)/1.3 Vibes, cursive; color: #8e222a; }
 #signature { font-size: 1.875rem; }
 #wish { line-height: 1.75; margin: 18px auto; white-space: pre-line; }
+.long-letter {
+  width: min(800px, 100%);
+  padding: clamp(16px, 3vh, 32px) clamp(18px, 4vw, 50px) 14px;
+}
+.long-letter #wish { text-align: left; text-wrap: pretty; line-height: 1.55; margin: 12px 0; }
+.long-letter #signature { text-align: right; }
+.long-letter #heart { margin-top: 0; }
+#readHint { font-size: .875rem; padding-top: 6px; text-shadow: 0 1px 4px #061327; }
 #heart { color: #ae2233; margin-top: 10px; padding: 8px; }
 #heart svg { fill: currentColor; width: 30px; height: 30px; transition: transform .3s; }
 #heart:hover svg { transform: scale(1.2); }

@@ -49,6 +49,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
+  if (url.pathname === "/noel/ky-niem/thu-2027.json") return;
   const isMedia =
     url.pathname.startsWith("/uploads/") ||
     request.destination === "video" ||

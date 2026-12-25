@@ -61,21 +61,6 @@ app.use("/api", (req, _res, next) => {
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 app.use(express.static(path.join(__dirname, "../public")));
 
-// Only this exact letter can be imported during the initial rollout.
-app.put("/noel/ky-niem/thu-2027.json", async (req, res) => {
-  if (!req.is("application/json") || !req.body) return res.sendStatus(400);
-  const digest = require("node:crypto").createHash("sha256").update(JSON.stringify(req.body)).digest("hex");
-  if (digest !== "229a9828f14fe6ad8cfe2f91f5f8d4ae493be65bb3fad6f31a5273c6d742381b") {
-    return res.sendStatus(403);
-  }
-  await mongoose.connection.collection("noelLetters").updateOne(
-    { _id: "2027" },
-    { $setOnInsert: req.body },
-    { upsert: true },
-  );
-  res.sendStatus(204);
-});
-
 app.get("/noel/ky-niem/thu-2027.json", async (req, res) => {
   res.removeHeader("Access-Control-Allow-Origin");
   res.set({

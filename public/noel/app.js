@@ -109,13 +109,26 @@ viewer.ontouchend=e=>{
 };
 viewer.onclose=()=>gesturePhoto=false;
 
+const paper = $('.paper');
+const readHint = $('#readHint');
+new ResizeObserver(() => {
+  // Account for the space the hint itself takes when the window gets taller.
+  readHint.hidden = paper.scrollHeight <= paper.clientHeight + readHint.offsetHeight;
+}).observe(paper);
+paper.addEventListener('scroll', () => {
+  readHint.style.visibility = paper.scrollTop > 10 ? 'hidden' : 'visible';
+});
+
 function showLetter() {
   $('#greeting').textContent='Gửi '+(settings.recipient || 'bạn')+',';
   $('#signature').textContent=settings.signature;
   const text=Array.from(settings.wish);
   const wish=$('#wish');
+  const longLetter = text.length > 450;
+  paper.scrollTop=0;
+  paper.classList.toggle('long-letter', longLetter);
   wish.textContent='';
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if(longLetter || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     wish.textContent=settings.wish;
     return;
   }
@@ -290,6 +303,9 @@ $('#editForm').onsubmit=async event=>{
   editor.oncancel=e=>e.preventDefault();
   try {
     await card(next);
+    if (location.hash === '#loi-chuc') {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
     settings=next;
     applySettings();
     editor.close();
@@ -346,18 +362,40 @@ gesture.onclick=async()=>{
   }
 };
 window.addEventListener('pagehide',stopHands);
-applySettings();
-try {
-  const saved=await card();
-  if(saved && !editor.open) {
-    // Older cards store sample paths alongside any files the owner added.
-    const isSample = file => typeof file === 'string' && /^photo-[1-6]\.webp$/.test(file);
-    if (saved.photos.some(isSample)) {
-      saved.photos = [...defaults.photos, ...saved.photos.filter(file => !isSample(file))];
-    }
-    settings=saved;
-    applySettings();
+
+async function readLetter() {
+  const response = await fetch('ky-niem/thu-2027.json', { cache: 'no-store' });
+  if (!response.ok) throw new Error('Could not load the Christmas letter');
+  return response.json();
+}
+
+async function openCard(directLink) {
+  const [local, published] = await Promise.allSettled([card(), readLetter()]);
+  if (editor.open) return;
+  const saved = local.value ?? { ...defaults };
+  // Older cards store sample paths alongside any files the owner added.
+  const isSample = file => typeof file === 'string' && /^photo-[1-6]\.webp$/.test(file);
+  if (saved.photos.some(isSample)) {
+    saved.photos = [...defaults.photos, ...saved.photos.filter(file => !isSample(file))];
   }
-} catch {
-  notify('Không đọc được cài đặt đã lưu trên trình duyệt này.');
+  if (published.status === 'fulfilled') {
+    if (directLink) {
+      Object.assign(saved, published.value);
+    } else if (saved.wish === defaults.wish) {
+      saved.wish = published.value.wish;
+      if (saved.recipient === defaults.recipient) saved.recipient = published.value.recipient;
+      if (saved.signature === defaults.signature) saved.signature = published.value.signature;
+    }
+  }
+  settings = saved;
+  applySettings();
+  if (published.status === 'rejected') notify('Chưa tải được thư Giáng sinh. Hãy tải lại trang.');
+  else if (local.status === 'rejected') notify('Không đọc được cài đặt đã lưu trên trình duyệt này.');
+}
+
+if (localStorage.getItem('app_auth') === '1') {
+  const directLink = location.hash === '#loi-chuc';
+  applySettings();
+  await openCard(directLink);
+  if (directLink) switchMode('letter');
 }
