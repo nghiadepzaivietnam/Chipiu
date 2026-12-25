@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#05143b">
+  <meta name="description" content="Xoay cây thông, xem ảnh kỷ niệm và mở thiệp giữa đêm Giáng sinh đầy tuyết.">
+  <title>Giáng sinh của Chíp iu</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="gifts.webp">
+  <link rel="preload" href="great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="village.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body data-mode="tree">
+  <main>
+    <canvas id="winter" aria-label="Khung cảnh đêm Giáng sinh"></canvas>
+    <div id="stage" tabindex="0" aria-label="Cây thông 3D. Kéo hoặc dùng phím mũi tên trái và phải để xoay.">
+      <canvas id="tree"></canvas>
+      <button id="presents" title="Mở lời chúc" aria-label="Mở lời chúc"><img src="gifts.webp" alt="" draggable="false"></button>
+    </div>
+    <header>
+      <div class="tools">
+        <a class="glass round home" href="/" title="Về trang chủ" aria-label="Về trang chủ"><svg><use href="icons.svg#house"/></svg></a>
+        <button id="gesture" class="glass" aria-pressed="false"><svg><use href="icons.svg#hand"/></svg><span>Bật cử chỉ</span></button>
+      </div>
+      <div class="tools">
+        <button id="music" class="glass round" title="Bật nhạc" aria-label="Bật nhạc" aria-pressed="false"><svg><use href="icons.svg#music"/></svg></button>
+        <button id="settings" class="glass round" title="Tùy chỉnh" aria-label="Tùy chỉnh"><svg><use href="icons.svg#settings"/></svg></button>
+        <button id="help" class="glass round" title="Hướng dẫn" aria-label="Hướng dẫn"><svg><use href="icons.svg#circle-help"/></svg></button>
+      </div>
+    </header>
+    <div id="heading">
+      <h1 lang="en">Merry Christmas</h1>
+      <p id="dedication"></p>
+    </div>
+    <section id="album" aria-label="Ảnh kỷ niệm"></section>
+    <section id="letter" hidden>
+      <div class="paper">
+        <h2 id="greeting"></h2>
+        <p id="wish"></p>
+        <p id="signature"></p>
+        <button id="heart" title="Điều bất ngờ" aria-label="Điều bất ngờ"><svg><use href="icons.svg#heart"/></svg></button>
+      </div>
+    </section>
+    <nav aria-label="Chế độ xem">
+      <button data-view="tree" aria-pressed="true"><svg><use href="icons.svg#tree-pine"/></svg>Cây thông</button>
+      <button data-view="photos" aria-pressed="false"><svg><use href="icons.svg#images"/></svg>Kỷ niệm</button>
+      <button data-view="fire" aria-pressed="false"><svg><use href="icons.svg#party-popper"/></svg>Pháo hoa</button>
+      <button data-view="letter" aria-pressed="false"><svg><use href="icons.svg#mail"/></svg>Lời chúc</button>
+    </nav>
+    <p id="hint"><svg><use href="icons.svg#move-horizontal"/></svg><span>Kéo để xoay cây</span></p>
+    <video id="webcam" muted playsinline hidden></video>
+    <audio id="audio" preload="none" loop></audio>
+  </main>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <form id="editForm">
+      <div class="dialogTitle">
+        <h2 id="editorTitle">Tùy chỉnh</h2>
+        <button type="button" class="round close" aria-label="Đóng"><svg><use href="icons.svg#x"/></svg></button>
+      </div>
+      <div class="fields">
+        <label>Người nhận<input id="recipient" maxlength="42" placeholder="Người thương"></label>
+        <label>Lời chúc<textarea id="message" rows="3" maxlength="450" required></textarea></label>
+        <label>Chữ ký<input id="signed" maxlength="42" placeholder="Tên của bạn"></label>
+        <div class="row"><label for="color">Màu lá</label><input type="color" id="color">
+          <button type="button" id="resetColor">Màu mặc định</button>
+        </div>
+        <div class="row"><span>Ảnh kỷ niệm</span><button type="button" class="add" id="uploadPhotos"><svg><use href="icons.svg#image-plus"/></svg>Thêm ảnh</button></div>
+        <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" id="images" hidden>
+        <div id="thumbnails"></div>
+        <div class="row"><span>Nhạc nền</span><button type="button" class="add" id="uploadMusic"><svg><use href="icons.svg#plus"/></svg>Thêm nhạc</button></div>
+        <input type="file" accept="audio/*" id="song" hidden>
+        <select id="playlist" aria-label="Bản nhạc"></select>
+        <p class="note">Ảnh, nhạc và lời chúc được lưu trên trình duyệt này.</p>
+        <p role="alert" id="error"></p>
+      </div>
+      <footer><button type="button" class="close">Hủy</button><button class="primary" type="submit">Lưu thay đổi</button></footer>
+    </form>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="dialogTitle">
+      <h2 id="guideTitle">Hướng dẫn</h2>
+      <button class="round close" aria-label="Đóng"><svg><use href="icons.svg#x"/></svg></button>
+    </div>
+    <p>Kéo sang hai bên để xoay cây. Chạm vào ảnh để xem lớn hoặc chạm hộp quà để mở thiệp.</p>
+    <p>Nhấn biểu tượng nốt nhạc để nghe nhạc. Mở bánh răng để thêm ảnh và viết lời chúc.</p>
+    <h3>Điều khiển bằng tay</h3>
+    <p>Chọn “Bật cử chỉ” và cho phép dùng camera. Hình ảnh được xử lý ngay trên thiết bị.</p>
+    <dl>
+      <dt>Di chuyển tay</dt><dd>Xoay cây</dd>
+      <dt>Xòe tay</dt><dd>Mở ảnh kỷ niệm</dd>
+      <dt>Chụm ngón cái và trỏ</dt><dd>Phóng to ảnh</dd>
+      <dt>Giơ chữ V</dt><dd>Bắn pháo hoa</dd>
+      <dt>Nắm tay khi có pháo hoa</dt><dd>Mở thiệp</dd>
+      <dt>Giơ ngón trỏ khi xem thiệp</dt><dd>Xem điều bất ngờ</dd>
+    </dl>
+    <p class="note">Hạ tay để thu ảnh về cây. Nhấn “Tắt cử chỉ” để tắt camera.</p>
+  </dialog>
+  <dialog id="viewer" aria-label="Xem ảnh kỷ niệm">
+    <button class="round glass close" aria-label="Đóng ảnh"><svg><use href="icons.svg#x"/></svg></button>
+    <button id="prev" class="round glass" aria-label="Ảnh trước"><svg><use href="icons.svg#chevron-left"/></svg></button>
+    <figure><img alt="" id="fullPhoto"><figcaption></figcaption></figure>
+    <button id="next" class="round glass" aria-label="Ảnh tiếp theo"><svg><use href="icons.svg#chevron-right"/></svg></button>
+  </dialog>
+  <p role="status" id="toast" hidden></p>
+  <script src="/auth-guard.js"></script>
+</body>
+</html>
