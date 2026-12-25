@@ -194,7 +194,7 @@ function applySettings() {
   setColor(settings.color);
   $('#dedication').textContent=settings.recipient ? 'Gửi '+settings.recipient : '';
   renderPhotos();
-  const source=settings.track==='default' ? 'noel.mp3' : localURL(settings.songs[Number(settings.track)]);
+  const source=settings.track==='default' ? 'noel.mp3?v=2' : localURL(settings.songs[Number(settings.track)]);
   if(audio.getAttribute('src')!==source) {
     const resume=!audio.paused;
     audio.src=source;
@@ -228,7 +228,7 @@ function thumbnails() {
 }
 function playlist() {
   const select=$('#playlist');
-  select.replaceChildren(new Option('Đêm Giáng sinh','default'));
+  select.replaceChildren(new Option('Chuông ngân đêm Noel','default'));
   draft.songs.forEach((song,i)=>select.add(new Option(song.name,String(i))));
   select.value=draft.track;
 }
