@@ -239,9 +239,12 @@ function drawDecorations() {
   drawStar();
 }
 
+const fourPlaces = [[.31,-.77],[.46,.85],[.62,-.88],[.78,.67]];
+const sixPlaces = [[.31,-.73],[.43,.87],[.55,-1.02],[.64,.38],[.78,-.55],[.84,1.1]];
+
 function positionPhotos() {
   if(mode==='photos' || mode==='letter' || mode==='heart') return;
-  const places = [[.31,-.73],[.43,.87],[.55,-1.02],[.64,.38],[.78,-.55],[.84,1.1]];
+  const places = photos.length === 4 ? fourPlaces : sixPlaces;
   photos.forEach((photo,i) => {
     if(i>=12) {
       photo.hidden=true;

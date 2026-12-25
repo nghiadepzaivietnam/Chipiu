@@ -159,6 +159,8 @@ nav button[aria-pressed=true], .primary {
   box-shadow: 0 1px 3px #20140599;
 }
 .photo img, .thumb img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.photo img[src="ky-niem/4.webp"], .thumb img[src="ky-niem/4.webp"] { object-position: center 30%; }
+body:not([data-mode=photos]) .four-photos .photo { width: min(18vw, calc(var(--height) * .145), 128px); }
 .photo:hover, .photo:focus-visible { z-index: 2; box-shadow: 0 5px 30px #ffcf627d; }
 .photo:hover img { filter: brightness(1.12); }
 body[data-mode=photos] #album {
@@ -181,6 +183,8 @@ body[data-mode=photos] .photo {
   animation: appear .7s both;
 }
 body[data-mode=photos] .photo::before { width: 7%; }
+body[data-mode=photos] #album.four-photos { grid-template-columns: auto auto; gap: min(8vw, 5.5vh); }
+body[data-mode=photos] .four-photos .photo { width: min(39vw, 23vh, 300px); }
 body[data-mode=photos] .photo:hover { transform: scale(1.06); }
 body:is([data-mode=photos],[data-mode=letter],[data-mode=heart]) #stage { pointer-events: none; cursor: default; }
 body:is([data-mode=photos],[data-mode=letter],[data-mode=heart]) #presents,

@@ -1,4 +1,4 @@
-import { setColor, setMode, setPhotos, turn } from './scene.js';
+import { setColor, setMode, setPhotos, turn } from './scene.js?v=2';
 
 const $ = selector => document.querySelector(selector);
 const defaults = {
@@ -6,7 +6,7 @@ const defaults = {
   wish: 'Chúc em một mùa Giáng sinh thật ấm áp. Mong mùa đông nào anh cũng được cùng em treo thêm một tấm ảnh lên cây thông của hai đứa mình.',
   signature: 'Thương em',
   color: '#16875c',
-  photos: Array.from({length:6}, (_,i) => 'photo-' + (i+1) + '.webp'),
+  photos: ['ky-niem/1.webp', 'ky-niem/2.webp', 'ky-niem/3.webp', 'ky-niem/4.webp'],
   songs: [],
   track: 'default'
 };
@@ -70,6 +70,7 @@ async function card(data) {
 
 function renderPhotos() {
   album.replaceChildren();
+  album.classList.toggle('four-photos', settings.photos.length === 4);
   settings.photos.forEach((file,i)=>{
     const photo=document.createElement('button');
     photo.className='photo';
@@ -349,6 +350,11 @@ applySettings();
 try {
   const saved=await card();
   if(saved && !editor.open) {
+    // Older cards store sample paths alongside any files the owner added.
+    const isSample = file => typeof file === 'string' && /^photo-[1-6]\.webp$/.test(file);
+    if (saved.photos.some(isSample)) {
+      saved.photos = [...defaults.photos, ...saved.photos.filter(file => !isSample(file))];
+    }
     settings=saved;
     applySettings();
   }
